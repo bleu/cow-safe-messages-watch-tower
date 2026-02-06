@@ -2,9 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { SafeMessageResponse, EIP712TypedData } from "../../src/services/safeClient.js";
 import type { MessageActionContext } from "../../src/services/messageAction.js";
 
-vi.mock("../../src/services/cowApi.js", () => ({
-  postOrder: vi.fn(),
-}));
+vi.mock("../../src/services/cowApi.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/services/cowApi.js")>();
+  return {
+    ...actual,
+    postOrder: vi.fn(),
+  };
+});
 
 import { postOrder } from "../../src/services/cowApi.js";
 import { performMessageConfirmedAction } from "../../src/services/messageAction.js";

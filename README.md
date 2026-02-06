@@ -172,12 +172,22 @@ npm start
 
 ## Supported Chains
 
+All chains supported by the [CoW Protocol SDK](https://github.com/cowprotocol/cow-sdk):
+
 | Chain | Chain ID |
 |-------|----------|
 | Ethereum Mainnet | 1 |
+| BNB Chain | 56 |
 | Gnosis Chain | 100 |
-| Sepolia | 11155111 |
+| Polygon | 137 |
+| Lens | 232 |
+| Base | 8453 |
+| Plasma | 9745 |
 | Arbitrum One | 42161 |
+| Avalanche | 43114 |
+| Ink | 57073 |
+| Linea | 59144 |
+| Sepolia (testnet) | 11155111 |
 
 ## Architecture
 
