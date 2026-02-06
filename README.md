@@ -216,3 +216,11 @@ The service runs periodic background jobs via BullMQ:
 - **Token refresh** (every 30 min): Refreshes Safe Events API OAuth2 token
 - **Check pending messages** (every 10 min): Fallback check for messages that may have been missed by webhooks
 - **Cleanup expired messages** (every 5 min): Marks and cleans up messages whose orders have expired
+
+## TODO
+
+- [ ] Add webhook authentication (verify incoming webhook signatures)
+- [ ] Optimize cron jobs periods
+- [ ] Add all CoW Protocol and Safe supported chains
+- [ ] Consolidate webhook management to use a single webhook with edits instead of creating/deleting multiple webhooks
+- [ ] Add query endpoints to get message status (e.g. `GET /messages/:messageHash/status`)
