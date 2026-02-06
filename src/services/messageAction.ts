@@ -2,7 +2,8 @@ import {
   SafeMessageResponse,
   extractOrderFromMessage,
 } from "./safeClient.js";
-import { postOrder, OrderCreation, OrderKind } from "./cowApi.js";
+import { postOrder, type OrderCreation, SigningScheme } from "./cowApi.js";
+import type { OrderKind, SellTokenSource, BuyTokenDestination } from "./cowApi.js";
 
 export interface MessageActionContext {
   address: string;
@@ -83,14 +84,14 @@ export async function performMessageConfirmedAction(
     receiver: orderMessage.receiver,
     from: address,
     signature: message.preparedSignature,
-    signingScheme: "eip1271",
+    signingScheme: SigningScheme.EIP1271,
   };
 
   if (orderMessage.sellTokenBalance) {
-    order.sellTokenBalance = orderMessage.sellTokenBalance as OrderCreation["sellTokenBalance"];
+    order.sellTokenBalance = orderMessage.sellTokenBalance as SellTokenSource;
   }
   if (orderMessage.buyTokenBalance) {
-    order.buyTokenBalance = orderMessage.buyTokenBalance as OrderCreation["buyTokenBalance"];
+    order.buyTokenBalance = orderMessage.buyTokenBalance as BuyTokenDestination;
   }
 
   console.log(`[Action] Posting order to CoW Protocol orderbook...`);

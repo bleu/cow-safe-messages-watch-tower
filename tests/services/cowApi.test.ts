@@ -1,100 +1,85 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { postOrder, OrderCreation } from "../../src/services/cowApi.js";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { postOrder } from "../../src/services/cowApi.js";
+import { OrderBookApi } from "@cowprotocol/cow-sdk";
+
+vi.mock("@cowprotocol/cow-sdk", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@cowprotocol/cow-sdk")>();
+  const MockOrderBookApi = vi.fn();
+  return {
+    ...actual,
+    OrderBookApi: MockOrderBookApi,
+  };
+});
 
 describe("cowApi", () => {
-  const originalFetch = global.fetch;
+  const mockSendOrder = vi.fn();
 
   beforeEach(() => {
-    global.fetch = vi.fn();
+    vi.clearAllMocks();
+    vi.mocked(OrderBookApi).mockImplementation(
+      function () {
+        return { sendOrder: mockSendOrder } as unknown as OrderBookApi;
+      } as unknown as typeof OrderBookApi
+    );
   });
 
-  afterEach(() => {
-    global.fetch = originalFetch;
-  });
+  const mockOrder = {
+    sellToken: "0x6B175474E89094C44Da98b954EesfdcdFA1e78a8",
+    buyToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    sellAmount: "1000000000000000000",
+    buyAmount: "1000000",
+    validTo: 1699999999,
+    appData:
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+    feeAmount: "0",
+    kind: "sell" as const,
+    partiallyFillable: false,
+    receiver: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    from: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    signature: "0xsignature",
+    signingScheme: "eip1271" as const,
+  };
 
   describe("postOrder", () => {
-    const mockOrder: OrderCreation = {
-      sellToken: "0x6B175474E89094C44Da98b954EesfdcdFA1e78a8",
-      buyToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-      sellAmount: "1000000000000000000",
-      buyAmount: "1000000",
-      validTo: 1699999999,
-      appData: "0x0000000000000000000000000000000000000000000000000000000000000000",
-      feeAmount: "0",
-      kind: "sell",
-      partiallyFillable: false,
-      receiver: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
-      from: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
-      signature: "0xsignature",
-      signingScheme: "eip1271",
-    };
-
-    it("should post order to mainnet API", async () => {
+    it("should post order using OrderBookApi for mainnet", async () => {
       const mockUid = "0xorderuid123";
-      vi.mocked(global.fetch).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockUid,
-      } as Response);
+      mockSendOrder.mockResolvedValueOnce(mockUid);
 
       const result = await postOrder("1", mockOrder);
 
       expect(result).toBe(mockUid);
-      expect(global.fetch).toHaveBeenCalledWith(
-        "https://api.cow.fi/mainnet/api/v1/orders",
-        expect.objectContaining({
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(mockOrder),
-        })
-      );
+      expect(OrderBookApi).toHaveBeenCalledWith({ chainId: 1 });
+      expect(mockSendOrder).toHaveBeenCalledWith(mockOrder);
     });
 
-    it("should post order to gnosis chain API", async () => {
+    it("should post order using OrderBookApi for gnosis chain", async () => {
       const mockUid = "0xorderuid456";
-      vi.mocked(global.fetch).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockUid,
-      } as Response);
+      mockSendOrder.mockResolvedValueOnce(mockUid);
 
       const result = await postOrder("100", mockOrder);
 
       expect(result).toBe(mockUid);
-      expect(global.fetch).toHaveBeenCalledWith(
-        "https://api.cow.fi/xdai/api/v1/orders",
-        expect.any(Object)
-      );
+      expect(OrderBookApi).toHaveBeenCalledWith({ chainId: 100 });
     });
 
-    it("should post order to sepolia API", async () => {
-      const mockUid = "0xorderuid789";
-      vi.mocked(global.fetch).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockUid,
-      } as Response);
+    it("should post order using OrderBookApi for base", async () => {
+      const mockUid = "0xorderuidbase";
+      mockSendOrder.mockResolvedValueOnce(mockUid);
 
-      const result = await postOrder("11155111", mockOrder);
+      const result = await postOrder("8453", mockOrder);
 
       expect(result).toBe(mockUid);
-      expect(global.fetch).toHaveBeenCalledWith(
-        "https://api.cow.fi/sepolia/api/v1/orders",
-        expect.any(Object)
-      );
+      expect(OrderBookApi).toHaveBeenCalledWith({ chainId: 8453 });
     });
 
-    it("should post order to arbitrum API", async () => {
-      const mockUid = "0xorderuidabc";
-      vi.mocked(global.fetch).mockResolvedValueOnce({
-        ok: true,
-        json: async () => mockUid,
-      } as Response);
+    it("should post order using OrderBookApi for arbitrum", async () => {
+      const mockUid = "0xorderuidarb";
+      mockSendOrder.mockResolvedValueOnce(mockUid);
 
       const result = await postOrder("42161", mockOrder);
 
       expect(result).toBe(mockUid);
-      expect(global.fetch).toHaveBeenCalledWith(
-        "https://api.cow.fi/arbitrum_one/api/v1/orders",
-        expect.any(Object)
-      );
+      expect(OrderBookApi).toHaveBeenCalledWith({ chainId: 42161 });
     });
 
     it("should throw error for unsupported chain", async () => {
@@ -103,15 +88,11 @@ describe("cowApi", () => {
       );
     });
 
-    it("should throw error when API returns error", async () => {
-      vi.mocked(global.fetch).mockResolvedValueOnce({
-        ok: false,
-        status: 400,
-        text: async () => "Invalid order",
-      } as Response);
+    it("should propagate errors from OrderBookApi", async () => {
+      mockSendOrder.mockRejectedValueOnce(new Error("Order validation failed"));
 
       await expect(postOrder("1", mockOrder)).rejects.toThrow(
-        "Failed to post order: 400 - Invalid order"
+        "Order validation failed"
       );
     });
   });
