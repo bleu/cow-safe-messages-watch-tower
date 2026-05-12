@@ -21,7 +21,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@cowprotocol/cow-sdk": "^7.3.4",
+    "@cowprotocol/cow-sdk": "^9.1.0",
     "@safe-global/api-kit": "^4.0.1",
     "@safe-global/protocol-kit": "^6.1.2",
     "bullmq": "^5.67.3",
